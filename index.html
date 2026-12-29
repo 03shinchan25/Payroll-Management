@@ -12,7 +12,7 @@ header{background:#fff;border-color:#dfe8f3;color:#7085a0}header label{color:#48
 :root[data-theme="dark"] button:not(nav button){background:#1c3554;color:#dbeaff;border-color:#395776}:root[data-theme="dark"] button.link{background:transparent;color:#87bfff;border:0}:root[data-theme="dark"] .back{color:#a8caee!important}:root[data-theme="dark"] .notice{background:#183858;border-color:#315c85;color:#cee4fa}:root[data-theme="dark"] .notice.warn{background:#47351b;border-color:#775b2d;color:#ffe1ac}:root[data-theme="dark"] .cardhead,:root[data-theme="dark"] th,:root[data-theme="dark"] td,:root[data-theme="dark"] .slipline{border-color:#2b4260}:root[data-theme="dark"] th{background:#1b304a;color:#b2c8e0}:root[data-theme="dark"] td,:root[data-theme="dark"] .guide,:root[data-theme="dark"] .fields label,:root[data-theme="dark"] .empty{color:#c0d3e9}:root[data-theme="dark"] td small{color:#a3bad2}:root[data-theme="dark"] .badge{background:#4a371e;color:#ffdfa3}:root[data-theme="dark"] .badge.approved{background:#214873;color:#d3e8ff}:root[data-theme="dark"] input,:root[data-theme="dark"] select{background:#101f32;color:#eff6ff;border-color:#496380}:root[data-theme="dark"] .segment{border-color:#39516d}:root[data-theme="dark"] .steps b{color:#a3ccfa;border-color:#3c5c7c}:root[data-theme="dark"] #toast{background:#d1e5ff;color:#10294b}
 @media(max-width:500px){.header-controls{gap:6px}header label{font-size:0;gap:0}header select{font-size:11px;max-width:128px}#themeToggle{font-size:11px!important;padding:7px!important}header>span{display:none}}
 
-</style></head><body><div class="layout"><aside><div class="brand"><span>✳</span><div>payrun<small>PAYROLL WORKSPACE</small></div></div><div class="workspace">Sample company<small>Interactive demo · INR</small></div><div class="navlabel">WORKSPACE</div><nav><button data-page="dashboard">◫ &nbsp; <span>Overview</span></button><button data-page="employees">♙ &nbsp; <span>Employees</span></button><button data-page="periods">▤ &nbsp; <span>Pay periods</span></button><button data-page="guide">ⓘ &nbsp; <span>How to use</span></button></nav><div class="sideinfo"><strong>✦ &nbsp; Sample workspace</strong><p>Explore payroll with fictional data. Nothing is sent to a server.</p></div></aside><main><header><span>WORKSPACE / DEMO</span><div class="header-controls"><button type="button" id="themeToggle" aria-pressed="false" aria-label="Switch to dark mode">☾ Dark mode</button><label>Demo role <select id="role"><option value="preparer">Sample preparer</option><option value="approver">Sample approver</option></select></label></div></header><div id="content"></div></main></div><dialog id="modal"><div id="modalBody"></div></dialog><div id="toast" role="status" hidden></div><script>(() => {
+.hr-toolbar{padding:16px 20px;display:flex;gap:10px;flex-wrap:wrap}.hr-toolbar label:first-child{flex:1;min-width:220px}.hr-toolbar input{width:100%}.hr-toolbar select{min-width:145px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(max-width:500px){.hr-toolbar label{width:100%}.hr-toolbar select{width:100%}}</style></head><body><div class="layout"><aside><div class="brand"><span>✳</span><div>payrun<small>PAYROLL WORKSPACE</small></div></div><div class="workspace">Sample company<small>Interactive demo · INR</small></div><div class="navlabel">WORKSPACE</div><nav><button data-page="hr">♧ &nbsp; <span>HR management</span></button><button data-page="leave">◷ &nbsp; <span>Leave</span></button><button data-page="attendance">✓ &nbsp; <span>Attendance</span></button><button data-page="recruitment">♙ &nbsp; <span>Recruitment</span></button><button data-page="performance">☆ &nbsp; <span>Performance</span></button><button data-page="dashboard">◫ &nbsp; <span>Overview</span></button><button data-page="employees">♙ &nbsp; <span>Employees</span></button><button data-page="periods">▤ &nbsp; <span>Pay periods</span></button><button data-page="guide">ⓘ &nbsp; <span>How to use</span></button></nav><div class="sideinfo"><strong>✦ &nbsp; Sample workspace</strong><p>Explore payroll with fictional data. Nothing is sent to a server.</p></div></aside><main><header><span>WORKSPACE / DEMO</span><div class="header-controls"><button type="button" id="themeToggle" aria-pressed="false" aria-label="Switch to dark mode">☾ Dark mode</button><label>Demo role <select id="role"><option value="preparer">Sample preparer</option><option value="approver">Sample approver</option></select></label></div></header><div id="content"></div></main></div><dialog id="modal"><div id="modalBody"></div></dialog><div id="toast" role="status" hidden></div><script>(() => {
   var __getOwnPropNames = Object.getOwnPropertyNames;
   var __commonJS = (cb, mod) => function __require() {
     try {
@@ -23427,10 +23427,181 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
   });
 
+  // preview/hr-suite.js
+  var require_hr_suite = __commonJS({
+    "preview/hr-suite.js"(exports, module) {
+      "use strict";
+      module.exports = function initHrSuite({ getStore, save, render, dialog, toast, esc, uid }) {
+        const S = () => getStore();
+        const list = (k) => S()[k] || [];
+        const employee = (id) => S().employees.find((e) => e.id === id);
+        const employeeName = (id) => employee(id)?.name || "Former employee";
+        const head = (title, subtitle, action) => `<div class="pagehead"><div><div class="eyebrow">HR MANAGEMENT</div><h1>${title}</h1><p>${subtitle}</p></div>${action}</div>`;
+        const options = () => S().employees.filter((e) => e.active !== false).map((e) => `<option value="${e.id}">${esc(e.name)} \xB7 ${esc(e.code)}</option>`).join("");
+        const buttons = '<div class="actions"><button type="button" onclick="closeDialog()">Cancel</button><button class="primary">Save</button></div>';
+        const noEmployees = () => {
+          if (!S().employees.some((e) => e.active !== false)) {
+            toast("Add an active sample employee first.");
+            return true;
+          }
+          return false;
+        };
+        const wrap = (title, sub, headers, rows) => `<div class="card"><div class="cardhead"><div><h2>${title}</h2><p>${sub}</p></div></div>${rows.length ? `<div class="table"><table><thead><tr>${headers.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>` : '<div class="empty"><b>Nothing here yet</b><br>Add a sample record to get started.</div>'}</div>`;
+        function leavePage() {
+          let a = [...list("leaves")].reverse();
+          return head("Leave management", "Track and review sample leave requests. Leave does not update payroll automatically.", `<button class="primary" onclick="hrNewLeave()">+ Request leave</button>`) + wrap("Leave requests", `${a.length} sample request(s)`, ["Employee", "Type", "Dates", "Status", "Actions"], a.map((x) => `<tr><td><b>${esc(employeeName(x.employeeId))}</b></td><td>${esc(x.type)}</td><td>${esc(x.start)} to ${esc(x.end)}</td><td><span class="badge ${x.status === "Approved" ? "approved" : ""}">${esc(x.status)}</span></td><td>${x.status === "Pending" ? `<button class="link" onclick="hrLeaveDecision('${x.id}','Approved')">Approve</button> <button class="link" onclick="hrLeaveDecision('${x.id}','Rejected')">Reject</button>` : "\u2014"}</td></tr>`));
+        }
+        window.hrNewLeave = () => {
+          if (noEmployees()) return;
+          dialog(`<h2>Sample leave request</h2><p>Record fictional leave; this does not change payroll or leave balances.</p><form id="hrLeaveForm"><div class="fields"><label>Employee<select name="employee">${options()}</select></label><label>Leave type<select name="type"><option>Annual leave</option><option>Sick leave</option><option>Unpaid leave</option><option>Other</option></select></label><label>Start date<input name="start" type="date" required></label><label>End date<input name="end" type="date" required></label><label>Note<input name="note" maxlength="300"></label></div>${buttons}</form>`);
+          document.querySelector("#hrLeaveForm").onsubmit = (e) => {
+            e.preventDefault();
+            let f = new FormData(e.target), start = f.get("start"), end = f.get("end");
+            if (start > end) return toast("End date must not precede the start date.");
+            S().leaves ??= [];
+            S().leaves.push({ id: uid(), employeeId: f.get("employee"), type: f.get("type"), start, end, note: f.get("note").trim(), status: "Pending" });
+            save();
+            window.closeDialog();
+            render();
+            toast("Sample leave request saved.");
+          };
+        };
+        window.hrLeaveDecision = (id, status) => {
+          let x = list("leaves").find((r) => r.id === id);
+          if (!x || x.status !== "Pending" || !["Approved", "Rejected"].includes(status)) return;
+          x.status = status;
+          save();
+          render();
+          toast("Sample leave request " + status.toLowerCase() + ".");
+        };
+        function attendancePage() {
+          let a = [...list("attendance")].sort((a2, b) => b.date.localeCompare(a2.date));
+          return head("Attendance", "Record sample daily attendance. Payroll calculations remain separate.", `<button class="primary" onclick="hrAttendanceForm()">+ Record attendance</button>`) + wrap("Attendance records", `${a.length} sample record(s)`, ["Employee", "Date", "Status", "Notes", ""], a.map((x) => `<tr><td><b>${esc(employeeName(x.employeeId))}</b></td><td>${esc(x.date)}</td><td><span class="badge approved">${esc(x.status)}</span></td><td>${esc(x.note || "\u2014")}</td><td><button class="link" onclick="hrAttendanceForm('${x.id}')">Edit</button></td></tr>`));
+        }
+        window.hrAttendanceForm = (id) => {
+          if (noEmployees()) return;
+          let x = list("attendance").find((r) => r.id === id), opts = options();
+          dialog(`<h2>${x ? "Edit" : "Record"} sample attendance</h2><p>One record per employee per date. This does not change payroll.</p><form id="hrAttendanceForm"><div class="fields"><label>Employee<select name="employee" ${x ? "disabled" : ""}>${opts}</select></label><label>Date<input name="date" type="date" value="${esc(x?.date || "")}" required ${x ? "readonly" : ""}></label><label>Status<select name="status">${["Present", "Absent", "Half day", "On leave"].map((v) => `<option ${x?.status === v ? "selected" : ""}>${v}</option>`).join("")}</select></label><label>Note<input name="note" maxlength="300" value="${esc(x?.note || "")}"></label></div>${buttons}</form>`);
+          let form = document.querySelector("#hrAttendanceForm");
+          if (x) form.elements.employee.value = x.employeeId;
+          form.onsubmit = (e) => {
+            e.preventDefault();
+            let f = new FormData(e.target), eid = x ? x.employeeId : f.get("employee"), date = x ? x.date : f.get("date");
+            if (!x && list("attendance").some((r) => r.employeeId === eid && r.date === date)) return toast("Attendance already exists for that employee and date.");
+            S().attendance ??= [];
+            let row = { id: x?.id || uid(), employeeId: eid, date, status: f.get("status"), note: f.get("note").trim() };
+            if (x) Object.assign(x, row);
+            else S().attendance.push(row);
+            save();
+            window.closeDialog();
+            render();
+            toast("Sample attendance saved.");
+          };
+        };
+        function jobsPage() {
+          let jobs = [...list("jobs")].reverse(), candidates = [...list("candidates")].reverse();
+          return head("Recruitment", "Organize sample vacancies and candidates. Decisions are made manually.", `<button class="primary" onclick="hrNewJob()">+ Add vacancy</button>`) + wrap("Vacancies", `${jobs.length} sample vacancy(s)`, ["Title", "Department", "Status", ""], jobs.map((x) => `<tr><td><b>${esc(x.title)}</b></td><td>${esc(x.department || "\u2014")}</td><td><span class="badge ${x.status === "Open" ? "approved" : ""}">${esc(x.status)}</span></td><td>${x.status === "Open" ? `<button class="link" onclick="hrJobClose('${x.id}')">Close vacancy</button>` : "\u2014"}</td></tr>`)) + `<div style="height:18px"></div>` + wrap("Candidates", `Fictional applicants only \xB7 <button class="link" onclick="hrNewCandidate()">+ Add candidate</button>`, ["Candidate", "Vacancy", "Stage", "Action"], candidates.map((x) => `<tr><td><b>${esc(x.name)}</b><small>${esc(x.email || "")}</small></td><td>${esc(list("jobs").find((j) => j.id === x.jobId)?.title || "Unknown")}</td><td><span class="badge">${esc(x.stage)}</span></td><td><button class="link" onclick="hrCandidateStage('${x.id}')">Change stage</button></td></tr>`));
+        }
+        window.hrNewJob = () => {
+          dialog(`<h2>Add sample vacancy</h2><p>Fictional vacancies only.</p><form id="hrJobForm"><div class="fields"><label>Job title<input name="title" maxlength="120" required></label><label>Department<input name="department" maxlength="120"></label></div>${buttons}</form>`);
+          document.querySelector("#hrJobForm").onsubmit = (e) => {
+            e.preventDefault();
+            let f = new FormData(e.target), title = f.get("title").trim();
+            if (!title) return toast("Enter a job title.");
+            S().jobs ??= [];
+            S().jobs.push({ id: uid(), title, department: f.get("department").trim(), status: "Open" });
+            save();
+            window.closeDialog();
+            render();
+            toast("Sample vacancy added.");
+          };
+        };
+        window.hrJobClose = (id) => {
+          let j = list("jobs").find((x) => x.id === id);
+          if (j) {
+            j.status = "Closed";
+            save();
+            render();
+            toast("Sample vacancy closed.");
+          }
+        };
+        window.hrNewCandidate = () => {
+          let jobs = list("jobs").filter((j) => j.status === "Open");
+          if (!jobs.length) return toast("Add an open sample vacancy first.");
+          dialog(`<h2>Add sample candidate</h2><p>Use fictional information only.</p><form id="hrCandidateForm"><div class="fields"><label>Name<input name="name" maxlength="120" required></label><label>Email<input name="email" type="email" maxlength="254"></label><label>Vacancy<select name="job">${jobs.map((j) => `<option value="${j.id}">${esc(j.title)}</option>`).join("")}</select></label></div>${buttons}</form>`);
+          document.querySelector("#hrCandidateForm").onsubmit = (e) => {
+            e.preventDefault();
+            let f = new FormData(e.target), name = f.get("name").trim();
+            if (!name) return toast("Enter a candidate name.");
+            S().candidates ??= [];
+            S().candidates.push({ id: uid(), name, email: f.get("email").trim(), jobId: f.get("job"), stage: "Applied" });
+            save();
+            window.closeDialog();
+            render();
+            toast("Sample candidate added.");
+          };
+        };
+        window.hrCandidateStage = (id) => {
+          let c = list("candidates").find((x) => x.id === id);
+          if (!c) return;
+          dialog(`<h2>Update candidate stage</h2><p>${esc(c.name)} \xB7 This is a manual sample workflow.</p><form id="hrStageForm"><div class="fields"><label>Stage<select name="stage">${["Applied", "Screening", "Interview", "Offer", "Hired", "Not proceeding"].map((v) => `<option ${c.stage === v ? "selected" : ""}>${v}</option>`).join("")}</select></label></div>${buttons}</form>`);
+          document.querySelector("#hrStageForm").onsubmit = (e) => {
+            e.preventDefault();
+            c.stage = new FormData(e.target).get("stage");
+            save();
+            window.closeDialog();
+            render();
+            toast("Candidate stage updated.");
+          };
+        };
+        function reviewsPage() {
+          let rows = [...list("reviews")].reverse();
+          return head("Performance", "Keep sample review notes and goals. No automatic ratings or decisions.", `<button class="primary" onclick="hrReviewForm()">+ Add review</button>`) + wrap("Performance reviews", `${rows.length} sample review(s)`, ["Employee", "Review period", "Status", ""], rows.map((x) => `<tr><td><b>${esc(employeeName(x.employeeId))}</b></td><td>${esc(x.period)}</td><td><span class="badge ${x.status === "Finalized" ? "approved" : ""}">${esc(x.status)}</span></td><td><button class="link" onclick="hrReviewView('${x.id}')">View</button>${x.status === "Draft" ? ` <button class="link" onclick="hrReviewForm('${x.id}')">Edit</button> <button class="link" onclick="hrReviewFinalize('${x.id}')">Finalize</button>` : ""}</td></tr>`));
+        }
+        window.hrReviewForm = (id) => {
+          if (noEmployees()) return;
+          let x = list("reviews").find((r) => r.id === id);
+          if (x && x.status !== "Draft") return;
+          dialog(`<h2>${x ? "Edit" : "Add"} sample review</h2><p>Use fictional text. Finalized reviews cannot be edited in this demo.</p><form id="hrReviewForm"><div class="fields"><label>Employee<select name="employee" ${x ? "disabled" : ""}>${options()}</select></label><label>Review period<input name="period" maxlength="80" required value="${esc(x?.period || "")}"></label><label>Goals<input name="goals" maxlength="500" value="${esc(x?.goals || "")}"></label><label>Review notes<input name="notes" maxlength="500" value="${esc(x?.notes || "")}"></label></div>${buttons}</form>`);
+          let f = document.querySelector("#hrReviewForm");
+          if (x) f.elements.employee.value = x.employeeId;
+          f.onsubmit = (e) => {
+            e.preventDefault();
+            let v = new FormData(e.target), period = v.get("period").trim();
+            if (!period) return toast("Enter a review period.");
+            S().reviews ??= [];
+            let row = { id: x?.id || uid(), employeeId: x ? x.employeeId : v.get("employee"), period, goals: v.get("goals").trim(), notes: v.get("notes").trim(), status: "Draft" };
+            if (x) Object.assign(x, row);
+            else S().reviews.push(row);
+            save();
+            window.closeDialog();
+            render();
+            toast("Sample review saved.");
+          };
+        };
+        window.hrReviewView = (id) => {
+          let x = list("reviews").find((r) => r.id === id);
+          if (x) dialog(`<h2>Sample performance review</h2><p>${esc(employeeName(x.employeeId))} \xB7 ${esc(x.period)} \xB7 ${esc(x.status)}</p><div class="slipline"><span>Goals</span><b>${esc(x.goals || "\u2014")}</b></div><div class="slipline"><span>Notes</span><b>${esc(x.notes || "\u2014")}</b></div><div class="actions"><button onclick="closeDialog()">Close</button></div>`);
+        };
+        window.hrReviewFinalize = (id) => {
+          let x = list("reviews").find((r) => r.id === id);
+          if (!x || x.status !== "Draft") return;
+          if (!confirm("Finalize this fictional sample review?")) return;
+          x.status = "Finalized";
+          save();
+          render();
+          toast("Sample review finalized.");
+        };
+        return { leavePage, attendancePage, jobsPage, reviewsPage };
+      };
+    }
+  });
+
   // preview/interactive.js
   var require_interactive = __commonJS({
     "preview/interactive.js"() {
       var { calculateIndiaPayroll } = require_india();
+      var initHrSuite = require_hr_suite();
       var KEY = "payrun_interactive_demo_v1";
       var uid = () => crypto.randomUUID();
       var seed = () => ({ employees: [{ id: uid(), code: "EMP-001", name: "Sample Employee", department: "Operations", salary: "5000000", locations: [{ id: uid(), effective_from: "2020-01-01", state_code: "MH", local_authority: "Mumbai" }] }], periods: [] });
@@ -23443,6 +23614,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       var page = "dashboard";
       var selected = null;
       var role = "preparer";
+      var hrQuery = "";
+      var hrFilter = "all";
       var save = () => localStorage.setItem(KEY, JSON.stringify(store));
       var $ = (s) => document.querySelector(s);
       var esc = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -23495,12 +23668,61 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       function render() {
         document.querySelectorAll("[data-page]").forEach((b) => b.classList.toggle("active", b.dataset.page === page));
         $("#role").value = role;
-        $("#content").innerHTML = page === "dashboard" ? dashboard() : page === "employees" ? employees() : page === "periods" ? selected ? details() : periods() : guide();
+        $("#content").innerHTML = page === "hr" ? hrDirectory() : page === "leave" ? hrSuite.leavePage() : page === "attendance" ? hrSuite.attendancePage() : page === "recruitment" ? hrSuite.jobsPage() : page === "performance" ? hrSuite.reviewsPage() : page === "dashboard" ? dashboard() : page === "employees" ? employees() : page === "periods" ? selected ? details() : periods() : guide();
+        if (page === "hr") {
+          const search = $("#hrSearch"), filter = $("#hrStatus");
+          search.addEventListener("input", () => {
+            hrQuery = search.value;
+            renderHrRows();
+          });
+          filter.addEventListener("change", () => {
+            hrFilter = filter.value;
+            renderHrRows();
+          });
+          renderHrRows();
+        }
       }
       function dashboard() {
         let last = store.periods.at(-1);
         return `${heading("YOUR SAMPLE WORKSPACE", "Payroll, made clear.", "Explore the full workflow with fictional data.", `<button class="primary" onclick="newPeriod()">+ Create pay period</button>`)}<div class="notice"><strong>Interactive demo only.</strong> Data stays in this browser. Deductions and rules are fictional examples, not statutory rates. Do not enter real employee data.</div><div class="stats"><div class="card stat"><span>EMPLOYEES</span><strong>${store.employees.length}</strong><small>In this sample company</small></div><div class="card stat"><span>PAY PERIODS</span><strong>${store.periods.length}</strong><small>Draft and approved</small></div><div class="card stat"><span>LATEST NET PAY</span><strong>${last ? fmt(totals(last)) : "\u2014"}</strong><small>${last ? esc(last.name) : "No pay period yet"}</small></div><div class="card stat"><span>APPROVED</span><strong>${store.periods.filter((p) => p.status === "Approved").length}</strong><small>Ready to view payslips</small></div></div><div class="grid"><div class="card"><div class="cardhead"><div><h2>Recent pay periods</h2><p>Review your latest sample payrolls</p></div><button class="link" onclick="go('periods')">View all \u2192</button></div>${periodList([...store.periods].reverse().slice(0, 4))}</div><div class="card"><div class="cardhead"><div><h2>Try it out</h2><p>Your quick guide to a sample pay run</p></div></div><div class="steps"><div><b>01</b><span><strong>Add an employee</strong><small>Enter sample details and a work location.</small></span></div><div><b>02</b><span><strong>Create and review a period</strong><small>Use sample earnings and deductions.</small></span></div><div><b>03</b><span><strong>Approve and view payslips</strong><small>Switch to the sample approver role.</small></span></div></div></div></div>`;
       }
+      function hrDirectory() {
+        let active = store.employees.filter((e) => e.active !== false).length, departments = new Set(store.employees.map((e) => e.department?.trim()).filter(Boolean)).size, complete = store.employees.filter((e) => e.hr?.jobTitle && e.hr?.startDate).length;
+        return `${heading("PEOPLE OPERATIONS", "HR management", "Manage employee profiles alongside payroll.", `<button class="primary" onclick="employeeForm()">+ Add employee</button>`)}<div class="notice"><strong>Sample workspace.</strong> Employee profiles are stored in this browser. Use fictional information only.</div><div class="stats"><div class="card stat"><span>EMPLOYEES</span><strong>${store.employees.length}</strong><small>All sample employees</small></div><div class="card stat"><span>ACTIVE</span><strong>${active}</strong><small>Eligible for new pay periods</small></div><div class="card stat"><span>DEPARTMENTS</span><strong>${departments}</strong><small>With assigned employees</small></div><div class="card stat"><span>PROFILES READY</span><strong>${complete}</strong><small>Have a job title and start date</small></div></div><div class="card"><div class="cardhead"><div><h2>Employee profiles</h2><p>Search your team and update employment details.</p></div></div><div class="hr-toolbar"><label><span class="sr-only">Search employees</span><input id="hrSearch" type="search" placeholder="Search name, ID, job title or department" value="${esc(hrQuery)}"></label><label><span class="sr-only">Filter by status</span><select id="hrStatus"><option value="all" ${hrFilter === "all" ? "selected" : ""}>All statuses</option><option value="active" ${hrFilter === "active" ? "selected" : ""}>Active</option><option value="inactive" ${hrFilter === "inactive" ? "selected" : ""}>Inactive</option></select></label></div><div id="hrRows"></div></div>`;
+      }
+      function renderHrRows() {
+        let q = hrQuery.trim().toLocaleLowerCase();
+        let list = store.employees.filter((e) => {
+          let active = e.active !== false;
+          return (hrFilter === "all" || hrFilter === "active" && active || hrFilter === "inactive" && !active) && [e.name, e.code, e.department, e.hr?.jobTitle].some((v) => String(v || "").toLocaleLowerCase().includes(q));
+        });
+        $("#hrRows").innerHTML = list.length ? `<div class="table"><table><thead><tr><th>Employee</th><th>Job title</th><th>Department</th><th>Start date</th><th>Status</th><th></th></tr></thead><tbody>${list.map((e) => `<tr><td><b>${esc(e.name)}</b><small>${esc(e.code)}</small></td><td>${esc(e.hr?.jobTitle || "\u2014")}</td><td>${esc(e.department || "\u2014")}</td><td>${esc(e.hr?.startDate || "\u2014")}</td><td><span class="badge ${e.active !== false ? "approved" : ""}">${e.active !== false ? "Active" : "Inactive"}</span></td><td><button class="link" onclick="hrProfile('${e.id}')">View profile \u2192</button></td></tr>`).join("")}</tbody></table></div>` : '<div class="empty"><b>No matching employees</b><br>Try a different search or add a sample employee.</div>';
+      }
+      window.hrProfile = (id) => {
+        let e = store.employees.find((x) => x.id === id);
+        if (!e) return;
+        let h = e.hr || {};
+        let l = [...e.locations].sort((a, b) => a.effective_from.localeCompare(b.effective_from)).at(-1);
+        let row = (k, v) => `<div class="slipline"><span>${k}</span><b>${esc(v || "\u2014")}</b></div>`;
+        dialog(`<h2>${esc(e.name)}</h2><p>${esc(e.code)} \xB7 ${e.active !== false ? "Active" : "Inactive"} \xB7 Sample employee profile</p>${row("Job title", h.jobTitle)}${row("Department", e.department)}${row("Employment type", h.employmentType)}${row("Start date", h.startDate)}${row("Manager", h.manager)}${row("Work email", h.email)}${row("Work phone", h.phone)}${row("Latest location", l ? l.state_code + (l.local_authority ? " \xB7 " + l.local_authority : "") : "")}<div class="actions"><button onclick="closeDialog()">Close</button><button class="primary" onclick="closeDialog();editHrProfile('${e.id}')">Edit HR details</button></div>`);
+      };
+      window.editHrProfile = (id) => {
+        let e = store.employees.find((x) => x.id === id);
+        if (!e) return;
+        let h = e.hr || {};
+        dialog(`<h2>Edit HR details</h2><p>${esc(e.name)} \xB7 Use fictional information only. Department is shared with payroll.</p><form id="hrProfileForm"><div class="fields"><label>Job title<input name="jobTitle" maxlength="120" value="${esc(h.jobTitle || "")}"></label><label>Department<input name="department" maxlength="120" value="${esc(e.department || "")}"></label><label>Employment type<select name="employmentType"><option value="">Not specified</option>${["Full-time", "Part-time", "Contract", "Intern"].map((x) => `<option value="${x}" ${h.employmentType === x ? "selected" : ""}>${x}</option>`).join("")}</select></label><label>Start date<input name="startDate" type="date" value="${esc(h.startDate || "")}"></label><label>Manager<input name="manager" maxlength="120" value="${esc(h.manager || "")}"></label><label>Work email<input name="email" type="email" maxlength="254" value="${esc(h.email || "")}"></label><label>Work phone<input name="phone" maxlength="40" value="${esc(h.phone || "")}"></label></div><div class="actions"><button type="button" onclick="closeDialog()">Cancel</button><button class="primary">Save HR details</button></div></form>`);
+        $("#hrProfileForm").onsubmit = (ev) => {
+          ev.preventDefault();
+          let f = new FormData(ev.target);
+          e.department = f.get("department").trim();
+          e.hr = { jobTitle: f.get("jobTitle").trim(), employmentType: f.get("employmentType"), startDate: f.get("startDate"), manager: f.get("manager").trim(), email: f.get("email").trim(), phone: f.get("phone").trim() };
+          save();
+          closeDialog();
+          page = "hr";
+          render();
+          toast("HR profile saved.");
+        };
+      };
       function employees() {
         return `${heading("PEOPLE", "Employees", "Manage sample employees and location changes.", `<button class="primary" onclick="employeeForm()">+ Add employee</button>`)}<div class="card"><div class="cardhead"><div><h2>Employee directory</h2><p>${store.employees.length} sample employee(s)</p></div></div>${store.employees.length ? `<div class="table"><table><thead><tr><th>Employee</th><th>Department</th><th>Monthly salary</th><th>Latest location</th><th>Status</th><th></th></tr></thead><tbody>${store.employees.map((e) => {
           let l = [...e.locations].sort((a, b) => a.effective_from.localeCompare(b.effective_from)).at(-1);
@@ -23519,7 +23741,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             store.employees.push({ id: uid(), code, name, department: f.get("department").trim(), salary: parseMoney(f.get("salary")), locations: [{ id: uid(), effective_from: f.get("effective"), state_code: state, local_authority: f.get("city").trim() }] });
             save();
             closeDialog();
-            page = "employees";
             render();
             toast("Sample employee added.");
           } catch (e) {
@@ -23552,7 +23773,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       window.deleteEmployee = (id) => {
         let e = store.employees.find((x) => x.id === id);
         if (!e) return;
-        if (store.periods.some((p) => p.rows.some((r) => r.employeeId === id))) return toast("Cannot delete: employee is in a pay period. Set them inactive instead.");
+        if (store.periods.some((p) => p.rows.some((r) => r.employeeId === id)) || ["leaves", "attendance", "reviews"].some((k) => (store[k] || []).some((r) => r.employeeId === id))) return toast("Cannot delete: employee has payroll or HR history. Set them inactive instead.");
         if (!confirm("Delete " + e.name + " from this sample workspace?")) return;
         store.employees = store.employees.filter((x) => x.id !== id);
         save();
@@ -23707,6 +23928,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         render();
         toast(role === "preparer" ? "Switched to sample preparer." : "Switched to sample approver.");
       });
+      var hrSuite = initHrSuite({ getStore: () => store, save, render, dialog, toast, esc, uid });
       document.querySelectorAll("[data-page]").forEach((b) => b.addEventListener("click", () => navigate(b.dataset.page)));
       render();
     }
